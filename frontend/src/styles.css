@@ -256,3 +256,25 @@ table-avatar svg{display:block;width:100%;height:100%}
  .list{max-height:360px}
 }
 
+
+.bar .round-value{
+ display:inline-flex;align-items:center;gap:6px;padding:4px 13px;
+ border:1px solid #e9dbab55;border-radius:12px;background:#102d28;
+ font-size:13px;font-weight:700;color:#e7ebe2
+}
+.round-value strong{font-size:24px;line-height:1.2;font-variant-numeric:tabular-nums}
+.bar .round-value.raised{
+ color:#fff4ce;border-color:#ffc452;background:#573509;
+ box-shadow:0 0 12px #ffb72e66;animation:round-pulse 1.45s ease-in-out infinite
+}
+.round-value.raised strong{color:#ffdb77;text-shadow:0 0 7px #ffb62d77}
+@keyframes round-pulse{
+ 50%{background:#251b0b;border-color:#bf852e;box-shadow:0 0 2px #ffb72e22}
+}
+@media(prefers-reduced-motion:reduce){.bar .round-value.raised{animation:none}}
+@media(max-width:540px){
+ .bar:has(.round-value){padding:6px 4px}
+ .bar .round-value{font-size:11px;padding:3px 7px;gap:4px}
+ .round-value strong{font-size:20px}
+ .bar:has(.round-value) span:last-of-type{flex-basis:100%;order:1;border:0;padding:0;font-size:11px}
+}

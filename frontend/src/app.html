@@ -49,7 +49,7 @@
 } @else {
 <div class="bar">
 @if(s.Started){<b class="blue score">Azul {{s.Score[0]}}</b><b class="team-red score">{{s.Score[1]}} Vermelho</b>
-<span>Vale {{s.Value}}</span>} @else {<b>{{s.Public?'Sala pública':'Sala privada'}}</b><span>{{people}}/4 jogadores</span>}
+<span class="round-value" [class.raised]="s.Value > 1" role="status" aria-atomic="true">Vale <strong>{{s.Value}}</strong> {{s.Value === 1 ? 'ponto' : 'pontos'}}</span>} @else {<b>{{s.Public?'Sala pública':'Sala privada'}}</b><span>{{people}}/4 jogadores</span>}
 <span>R$ {{s.Stake}} virtuais</span><a [href]="home">Sair</a></div>
 <div class="felt">
 <div class="table-plane" aria-hidden="true"><div class="rail"><div class="cloth"><div class="stamp">♣<br>VIRA</div></div></div></div>
