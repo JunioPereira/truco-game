@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.angular/
+*.exe
+truco-game
+vira-start.log
+solo.wasm
+Jogar-Truco.html
+.dev/

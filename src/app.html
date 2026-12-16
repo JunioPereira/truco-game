@@ -1,0 +1,93 @@
+<header><a [href]="home"><span>♣</span> VIRA</a><small [class.live]="status==='Online'">● {{status}}</small>
+<button class="ghost" (click)="rules.showModal()">Como jogar</button></header>
+@if(status==='Desconectado'){<p>Conexão encerrada. <a [href]="home">Voltar ao início</a></p>}
+@if(!s){
+<main class="lobby" [class.single]="solo||room">
+<section class="welcome">
+<div><div class="eyebrow">TRUCO PAULISTA &nbsp; / &nbsp; 2 × 2</div>
+<h1>{{solo?'Partida solo':room?'Você foi convidado':'Salão de'}} @if(!solo&&!room){<em>truco</em>}</h1>
+<p>12 pontos para vencer. Os bots completam as duplas.</p></div>
+<div class="fan"><playing-card [card]="13"/><playing-card [card]="14"/><playing-card [card]="3"/></div>
+</section>
+<form (ngSubmit)="enter(room)">
+<h2>Seu jogador</h2>
+<div class="faces">@for(f of faces;track f;let i=$index){
+<button type="button" [attr.aria-label]="'Avatar '+f" [attr.aria-pressed]="avatar===i" (click)="avatar=i"><table-avatar [seat]="i"/></button>}</div>
+<label>Apelido<input name="name" placeholder="Como quer ser chamado?" [(ngModel)]="name" maxlength="16" required></label>
+@if(!room){
+<label>Entrada por jogador</label>
+<div class="choices">@for(n of [10,25,50,100];track n){
+<button type="button" [class.selected]="stake===n" (click)="stake=n">R$ {{n}}</button>}</div>
+@if(!solo){
+<label>Visibilidade</label>
+<div class="choices"><button type="button" [disabled]="!listed" [class.selected]="visible&&listed" (click)="visible=true">Pública</button>
+<button type="button" [class.selected]="!visible||!listed" (click)="visible=false">Só por convite</button></div>}
+<p class="summary">4 lugares <span>Prêmio virtual <b>R$ {{stake*4}}</b></span></p>
+}
+<button class="gold" [disabled]="!name.trim()||(!solo&&status!=='Online')">{{solo?'Jogar com bots':room?'Entrar na mesa':'Criar sala'}} &nbsp; →</button>
+<p class="note">Créditos fictícios • Sem depósitos ou saques</p>
+@if(error){<p role="alert">{{error}} @if(room){<a href="/">Ver salas</a>}</p>}
+</form>
+@if(!room&&!solo){
+<section class="directory">
+<div class="heading"><h2>Salas abertas</h2><small>{{rooms.length}} {{rooms.length===1?'disponível':'disponíveis'}}</small></div>
+<p>Entre antes que o anfitrião comece a partida.</p>
+@if(!listed){<div class="vacant">{{delayed?'Lista indisponível. Reinicie o servidor do jogo e recarregue a página.':'Aguardando a lista do servidor…'}}</div>}
+@else if(!rooms.length){
+<div class="vacant"><div class="mini"><span>♣</span><span>♥</span><span>♠</span></div>
+<h3>Nenhuma sala aberta agora</h3><p>Crie uma sala pública e espere os outros jogadores ou comece com bots.</p></div>
+} @else {
+<div class="list">
+@for(r of rooms;track r.Room){
+<div class="listing"><table-avatar [seat]="r.Avatar"/>
+<div><strong>{{r.Name}}</strong><small>{{r.Players}}/4 jogadores · {{4-r.Players}} {{r.Players===3?'vaga':'vagas'}}</small></div>
+<b>R$ {{r.Stake}}</b><button (click)="enter(r.Room)" [disabled]="status!=='Online'">Entrar</button></div>
+}
+</div>}
+</section>}
+</main>
+} @else {
+<div class="bar">
+@if(s.Started){<b class="blue score">Azul {{s.Score[0]}}</b><b class="coral score">{{s.Score[1]}} Coral</b>
+<span>Vale {{s.Value}}</span>} @else {<b>{{s.Public?'Sala pública':'Sala privada'}}</b><span>{{people}}/4 jogadores</span>}
+<span>R$ {{s.Stake}} virtuais</span><a [href]="home">Sair</a></div>
+<div class="felt">
+<div class="table-plane" aria-hidden="true"><div class="rail"><div class="cloth"><div class="stamp">♣<br>VIRA</div></div></div></div>
+@for(i of seats;track i){
+<div class="seat p{{pos(i)}}" [class.active]="s.Started&&s.Turn===i&&!s.Result&&s.Table?.length!==4">
+<table-avatar [seat]="face(i)" [class.waiting]="!s.Started&&!s.Names[i]"/><div class="identity"><b [class]="i%2?'coral':'blue'">{{!s.Started&&!s.Names[i]?'Lugar livre':player(i)}}</b>
+<small>{{i===s.You?'Você':s.Names[i]?'Online':s.Started?'Bot':'Aguardando'}} {{'▮'.repeat(s.Counts[i])}}</small></div></div>
+}
+@if(!s.Started){
+<div class="center"><h2>{{people===4?'Mesa completa':'Chame a turma'}}</h2>@if(people<4){<p>Bots ocupam os lugares livres ao começar.</p>}
+@if(people<4){<button (click)="invite()">Copiar convite</button>}<small>{{copied}}</small></div>
+} @else {
+<div class="vira"><small>VIRA</small><playing-card [card]="s.Vira"/></div>
+<div class="tricks">@for(t of s.Tricks; track $index){<span [class]="t===0?'blue':t===1?'coral':''">● </span>}</div>
+@for(p of s.Table;track p.Seat){<playing-card class="played c{{pos(p.Seat)}}" [card]="p.Card"/>}
+@if(finished||s.Result||s.Offer){
+<div class="center banner">{{finished?(teams[s.Score.indexOf(12)]+' venceu! R$ '+s.Stake*2+' virtuais por vencedor'):s.Result||(player(s.Caller)+' pediu '+s.Offer+'!')}}</div>}
+}
+</div>
+<footer>
+@if(!s.Started||finished){
+@if(s.Host===s.You){<button class="gold" (click)="send('start')">{{finished?'Jogar novamente':'Começar partida'}}</button>}
+@else{Aguardando o anfitrião}
+} @else {
+<div class="hand">@for(c of s.Hand;track c){<button [disabled]="!mine||!!s.Offer" (click)="send('play',c)"><playing-card [card]="c"/></button>}</div>
+@if(mine&&s.Offer){<button (click)="send('fold')">Correr</button><button class="gold" (click)="send('accept')">Aceitar</button>}
+@else if(mine){Sua vez @if(s.Next){<button class="gold" (click)="send('raise')">{{s.Next===3?'Truco!':'Pedir '+s.Next}}</button>}}
+@else{<span>{{s.Result|| (s.Table?.length===4?'Fim da vaza':'Vez de '+player(s.Turn))}}</span>}
+}
+</footer>
+}
+<dialog #rules><h2>Truco Paulista</h2><p>Você e quem está à sua frente formam uma dupla. Ganhem duas vazas para levar a mão. Vence quem chegar a 12 pontos.</p>
+<p>Da mais fraca à mais forte — 4 5 6 7 Q J K A 2 3. A próxima carta depois do vira é a manilha (depois do 3 vem o 4). Entre manilhas vale ♦ &lt; ♠ &lt; ♥ &lt; ♣.</p>
+<p>Empate favorece quem ganhou a primeira vaza. Se a primeira empatou, vale a próxima vitória. Três empates anulam a mão.</p>
+<p>Peça truco antes de jogar. O próximo adversário aceita ou corre. A dupla que aceitou pode subir para 6, 9 e 12 na sua vez. Com 11, a mão vale 3 automaticamente. Em 11 a 11 vale 1, com cartas visíveis ao dono.</p>
+<p>Após 30 segundos o bot joga por você. Ao sair, o bot assume a vaga. A premiação é apenas ilustrativa.</p>
+<button class="gold" (click)="rules.close()">Entendi</button></dialog>
+
+
+
+
