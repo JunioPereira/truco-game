@@ -1,0 +1,31 @@
+name: Publish VIRA API image
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.x'
+          cache-dependency-path: backend/go.sum
+      - run: go -C backend test -tags integration ./...
+      - name: Build and verify the Linux image
+        run: |
+          docker build -t vira-api backend
+          docker run -d --name test-api -p 127.0.0.1:20511:20511 vira-api
+          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:20511/health | grep -qx ok
+      - name: Publish image to GitHub Container Registry
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/truco-game-api"
+          docker tag vira-api "$image:$GITHUB_SHA"
+          docker tag vira-api "$image:latest"
+          docker push "$image:$GITHUB_SHA"
+          docker push "$image:latest"

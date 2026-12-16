@@ -165,7 +165,18 @@ func join(p *peer, m cmd) (*room, int) {
 	return nil, -1
 }
 
-var upgrade = websocket.Upgrader{HandshakeTimeout: 5 * time.Second}
+func allowedOrigin(r *http.Request) bool {
+	origin := r.Header.Get("Origin")
+	if origin == "" {
+		return true
+	}
+	if allowed := os.Getenv("VIRA_FRONTEND_ORIGIN"); allowed != "" {
+		return origin == allowed
+	}
+	return origin == "http://"+r.Host || origin == "https://"+r.Host
+}
+
+var upgrade = websocket.Upgrader{HandshakeTimeout: 5 * time.Second, CheckOrigin: allowedOrigin}
 
 func socket(w http.ResponseWriter, q *http.Request) {
 	c, e := upgrade.Upgrade(w, q, nil)
@@ -249,6 +260,7 @@ func socket(w http.ResponseWriter, q *http.Request) {
 func main() {
 	router := chi.NewRouter()
 	router.Get("/ws", socket)
+	router.Get("/health", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("ok")) })
 	staticDir := "frontend/dist/truco/browser"
 	if _, err := os.Stat("go.mod"); err == nil {
 		staticDir = "../frontend/dist/truco/browser"

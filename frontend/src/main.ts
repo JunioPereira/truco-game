@@ -1,3 +1,4 @@
+import {apiHost} from './api-host'
 import {TableAvatar} from './avatar'
 import { Component, Input } from '@angular/core'
 import { bootstrapApplication } from '@angular/platform-browser'
@@ -63,7 +64,7 @@ class App {
  }
  constructor(){
  if(this.solo){this.status='Modo solo';return}
- this.ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws')
+ this.ws=new WebSocket(apiHost ? 'wss://'+apiHost+'/ws' : (location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws')
  this.ws.binaryType='arraybuffer'
  this.ws.onopen=()=>{this.status='Online';if(!this.room){this.send('lobby');window.setTimeout(()=>this.delayed=!this.listed,5000)}}
  this.ws.onclose=()=>this.status='Desconectado'
@@ -91,6 +92,7 @@ class App {
  }
 }
 bootstrapApplication(App)
+
 
 
 
