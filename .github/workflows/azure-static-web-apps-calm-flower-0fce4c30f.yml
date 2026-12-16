@@ -27,7 +27,7 @@ jobs:
           const fs = require('node:fs')
           const host = process.env.VIRA_API_HOST?.trim()
           if (!host) {
-            console.warn('VIRA_API_HOST is unset. Using same-origin WebSocket.')
+            console.log('Using the default WebSocket host configured in frontend/src/api-host.ts.')
             process.exit(0)
           }
           if (!/^[a-z0-9-]+(?:\.[a-z0-9-]+)*\.azurewebsites\.net$/i.test(host)) throw Error('Expected an App Service hostname')
