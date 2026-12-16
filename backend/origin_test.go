@@ -22,3 +22,19 @@ func TestAllowedOrigin(t *testing.T) {
 		t.Fatal("configured origin")
 	}
 }
+
+func TestProductionOrigin(t *testing.T) {
+	const site = "https://calm-flower-0fce4c30f.8.azurestaticapps.net"
+	r := httptest.NewRequest("GET", "https://jcp-truco-online-api-avbuddd0cdayb2ba.westus2-01.azurewebsites.net/ws", nil)
+	for _, value := range []string{site, site + "/", " " + site + "/ "} {
+		t.Setenv("VIRA_FRONTEND_ORIGIN", value)
+		r.Header.Set("Origin", site)
+		if !allowedOrigin(r) {
+			t.Fatal("production origin rejected")
+		}
+		r.Header.Set("Origin", site+".example.com")
+		if allowedOrigin(r) {
+			t.Fatal("unrelated origin accepted")
+		}
+	}
+}

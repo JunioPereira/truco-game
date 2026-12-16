@@ -170,7 +170,7 @@ func allowedOrigin(r *http.Request) bool {
 	if origin == "" {
 		return true
 	}
-	if allowed := os.Getenv("VIRA_FRONTEND_ORIGIN"); allowed != "" {
+	if allowed := strings.TrimSuffix(strings.TrimSpace(os.Getenv("VIRA_FRONTEND_ORIGIN")), "/"); allowed != "" {
 		return origin == allowed
 	}
 	return origin == "http://"+r.Host || origin == "https://"+r.Host
@@ -181,6 +181,7 @@ var upgrade = websocket.Upgrader{HandshakeTimeout: 5 * time.Second, CheckOrigin:
 func socket(w http.ResponseWriter, q *http.Request) {
 	c, e := upgrade.Upgrade(w, q, nil)
 	if e != nil {
+		slog.Warn("WebSocket upgrade failed", "origin_allowed", allowedOrigin(q), "error", e)
 		return
 	}
 	p := &peer{out: make(chan []byte, 4)}
