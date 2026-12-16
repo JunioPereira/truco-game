@@ -249,7 +249,11 @@ func socket(w http.ResponseWriter, q *http.Request) {
 func main() {
 	router := chi.NewRouter()
 	router.Get("/ws", socket)
-	router.Handle("/*", http.FileServer(http.Dir("dist/truco/browser")))
+	staticDir := "frontend/dist/truco/browser"
+	if _, err := os.Stat("go.mod"); err == nil {
+		staticDir = "../frontend/dist/truco/browser"
+	}
+	router.Handle("/*", http.FileServer(http.Dir(staticDir)))
 	addr := os.Getenv("VIRA_ADDR")
 	if addr == "" {
 		addr = "127.0.0.1:20500"

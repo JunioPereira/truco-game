@@ -1,12 +1,13 @@
 import {readFileSync, writeFileSync, readdirSync} from 'node:fs'
 import {execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'
-const dir='dist/truco/browser/'
+const dir='frontend/dist/truco/browser/'
 const read=f=>readFileSync(f,'utf8')
 const asset=(prefix,ext)=>read(dir+readdirSync(dir).find(f=>f.startsWith(prefix+'-')&&f.endsWith(ext)))
 const root=process.env.GOROOT||execFileSync('go',['env','GOROOT'],{encoding:'utf8'}).trim()
 const runtime=read(root+'/lib/wasm/wasm_exec.js')
-const wasm=readFileSync('solo.wasm')
+execFileSync('go',['-C','backend','build','-buildvcs=false','-ldflags','-s -w','-o','solo.wasm','game.go','solo_js.go'],{env:{...process.env,GOOS:'js',GOARCH:'wasm',GOWORK:'off'}})
+const wasm=readFileSync('backend/solo.wasm')
 assert(asset('main','.js').includes('viraMove'))
 const script=(code,type='')=>'<script '+type+'>'+code.replaceAll(/<\/script/gi,'<\\/script')+'</script>'
 const boot=`
@@ -32,4 +33,5 @@ for(let n=0;n<10;n++){
 }
 writeFileSync('Jogar-Truco.html',html)
 console.log('10 complete games passed',html.length)
+
 

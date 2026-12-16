@@ -12,13 +12,13 @@ if (!env.GOMODCACHE && existsSync(resolve(cache, 'github.com/gorilla/websocket@v
 mkdirSync('.dev', {recursive:true})
 const exe = resolve('.dev', process.platform === 'win32' ? 'vira.exe' : 'vira')
 console.log('Building Go backend...')
-const build = spawnSync('go', ['build','-buildvcs=false','-o',exe,'.'], {env,stdio:'inherit'})
+const build = spawnSync('go', ['-C','backend','build','-buildvcs=false','-o',exe,'.'], {env,stdio:'inherit'})
 if (build.error) throw build.error
 if (build.status !== 0) process.exit(1)
 
 const { web, api } = await selectPorts()
 env.VIRA_ADDR = '127.0.0.1:' + api
-const proxy = JSON.parse(readFileSync('proxy.conf.json', 'utf8'))
+const proxy = JSON.parse(readFileSync('frontend/proxy.conf.json', 'utf8'))
 proxy['/ws'].target = 'http://' + env.VIRA_ADDR
 const config = '.dev/proxy-' + web + '.json'
 writeFileSync(config, JSON.stringify(proxy))
@@ -31,8 +31,8 @@ function stop(code) {
   process.exitCode = code
   for (const child of children) child.kill()
 }
-function run(command,args) {
-  const child = spawn(command,args,{env,stdio:'inherit'})
+function run(command,args,cwd=process.cwd()) {
+  const child = spawn(command,args,{env,cwd,stdio:'inherit'})
   children.add(child)
   child.on('error',err=>{console.error(err);stop(1)})
   child.once('exit',code=>{children.delete(child);stop(code ?? 1)})
@@ -40,5 +40,6 @@ function run(command,args) {
 process.on('SIGINT',()=>stop(0))
 process.on('SIGTERM',()=>stop(0))
 run(exe,[])
-run(process.execPath,['node_modules/@angular/cli/bin/ng.js','serve','truco','--port',String(web),'--proxy-config',config])
+run(process.execPath,[resolve('node_modules/@angular/cli/bin/ng.js'),'serve','truco','--port',String(web),'--proxy-config',resolve(config)],resolve('frontend'))
+
 

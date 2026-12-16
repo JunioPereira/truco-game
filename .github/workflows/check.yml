@@ -8,11 +8,15 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: '1.25.x'
+          cache-dependency-path: backend/go.sum
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm ci
       - run: npm run build
-      - run: go test -race -tags integration ./...
-      - run: go vet ./...
+      - run: go -C backend test -race -tags integration ./...
+      - run: go -C backend vet ./...
+      - run: node scripts/ports.test.mjs
+      - run: npm run solo
+
 
