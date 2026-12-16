@@ -94,7 +94,7 @@ func (r *room) publish() {
 		return
 	}
 	d := 850 * time.Millisecond
-	if len(r.Table) == 4 {
+	if r.Result != "" || len(r.Table) == 4 {
 		d = 2100 * time.Millisecond
 	} else if r.seats[r.Turn] != nil {
 		d = 30 * time.Second

@@ -48,7 +48,7 @@ class App {
  error=''
  copied=''
  seats=[0,1,2,3]
- teams=['Azul','Coral']
+ teams=['Azul','Vermelho']
  solo=typeof (window as any).viraMove==='function'
  home=this.solo?location.href:'/'
  timer?:number
@@ -67,7 +67,7 @@ class App {
  this.ws=new WebSocket(apiHost ? 'wss://'+apiHost+'/ws' : (location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws')
  this.ws.binaryType='arraybuffer'
  this.ws.onopen=()=>{this.status='Online';if(!this.room){this.send('lobby');window.setTimeout(()=>this.delayed=!this.listed,5000)}}
- this.ws.onclose=()=>this.status='Desconectado'
+ this.ws.onclose=()=>{this.status='Desconectado';this.s=undefined;this.rooms=[];this.listed=false}
  this.ws.onmessage=e=>{
  const data=JSON.parse(new TextDecoder().decode(e.data))
  if(data.Rooms){this.listed=true;this.rooms=data.Rooms;return}
@@ -92,6 +92,7 @@ class App {
  }
 }
 bootstrapApplication(App)
+
 
 
 

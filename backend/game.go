@@ -65,7 +65,7 @@ func (g *game) power(c int) int {
 func (g *game) award(team int) {
 	g.Score[team] = min(12, g.Score[team]+g.Value)
 	g.first = (g.first + 1) % 4
-	g.Result = []string{"Azul", "Coral"}[team] + " ganhou a mão"
+	g.Result = []string{"Azul", "Vermelho"}[team] + " ganhou a mão"
 	g.Next = 0
 }
 func winner(t []int) int {
@@ -145,6 +145,25 @@ func (g *game) act(seat int, action string, c int) bool {
 }
 func (g *game) bot() {
 	h := g.hands[g.Turn]
+	if len(h) == 0 {
+		// A player can answer a raise after playing their last card.
+		if g.Offer > 0 {
+			best, opponent := -1, -1
+			for _, p := range g.Table {
+				if p.Seat%2 == g.Turn%2 {
+					best = max(best, g.power(p.Card))
+				} else {
+					opponent = max(opponent, g.power(p.Card))
+				}
+			}
+			if best >= 6 && best >= opponent {
+				g.act(g.Turn, "accept", 0)
+			} else {
+				g.act(g.Turn, "fold", 0)
+			}
+		}
+		return
+	}
 	high, low := h[0], h[0]
 	for _, c := range h {
 		if g.power(c) > g.power(high) {

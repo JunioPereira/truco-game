@@ -69,3 +69,45 @@ func TestRoom(t *testing.T) {
 		t.Fatal("host transfer")
 	}
 }
+
+func TestRaiseAfterBotLastCard(t *testing.T) {
+	for caller := 0; caller < 4; caller++ {
+		for _, test := range []struct {
+			card   int
+			accept bool
+		}{{18, true}, {27, true}, {1, false}} {
+			next := (caller + 1) % 4
+			g := game{Score: [2]int{1, 1}, Tricks: []int{0, 1}, Turn: next, Vira: 21, Value: 1, raiser: -1}
+			partner := 28
+			if !test.accept {
+				partner = 4
+			}
+			for j, c := range []int{test.card, 11, partner, 29} {
+				g.hands[(next+j)%4] = []int{c}
+			}
+			for _, c := range []int{test.card, 11, partner} {
+				if !g.act(g.Turn, "play", c) {
+					t.Fatal("play")
+				}
+			}
+			if !g.act(caller, "raise", 0) || g.Offer != 3 || len(g.hands[g.Turn]) != 0 {
+				t.Fatal("setup")
+			}
+			g.bot()
+			if g.Offer != 0 {
+				t.Fatal("unanswered raise")
+			}
+			if test.accept {
+				winningTeam := next % 2
+				if test.card == 18 {
+					winningTeam = 0
+				} // Tied aces give the hand to the first trick winner.
+				if g.Turn != caller || g.Value != 3 || !g.act(caller, "play", 29) || g.Score[winningTeam] != 4 {
+					t.Fatal("accept", g)
+				}
+			} else if g.Score[caller%2] != 2 || g.Result == "" {
+				t.Fatal("fold", g)
+			}
+		}
+	}
+}
